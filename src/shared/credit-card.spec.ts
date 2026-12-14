@@ -18,6 +18,31 @@ describe('Shared: Credit Card', () => {
     });
   });
 
+  // Faixas Elo 506699-506778 e 509000-509999 completas (eram listadas com buracos:
+  // um vale com BIN 509887 dava "número do cartão inválido" no checkout).
+  it('should detect every prefix of the Elo ranges 506699-506778 and 509000-509999 as elo', () => {
+    const ranges = [[506699, 506778], [509000, 509999]];
+    ranges.forEach(([from, to]) => {
+      for (let prefix = from; prefix <= to; prefix++) {
+        expect(CreditCard.cardType(prefix + '0000000000')).toBe('elo', 'prefix ' + prefix);
+      }
+    });
+  });
+
+  it('should accept the voucher BIN 509887 as a valid elo number', () => {
+    const number = '5098870000000008';
+
+    expect(CreditCard.cardType(number)).toBe('elo');
+    expect(CreditCard.luhnCheck(number)).toBe(true);
+  });
+
+  it('should keep the neighbours of the Elo ranges out of elo', () => {
+    expect(CreditCard.cardType('5066980000000000')).not.toBe('elo');
+    expect(CreditCard.cardType('5067790000000000')).not.toBe('elo');
+    expect(CreditCard.cardType('5089990000000000')).not.toBe('elo');
+    expect(CreditCard.cardType('5100000000000000')).toBe('mastercard');
+  });
+
   it('should restrict numeric', () => {
     let valid = {
       which: 49 // key press 1

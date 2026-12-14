@@ -94,6 +94,29 @@ export class AppComponent implements OnInit {
 }
 ```
 
+# Tabela de bandeiras (Betalabs)
+
+A bandeira sai de `src/shared/credit-card.ts`: vence a **primeira bandeira da lista** que tem um
+prefixo casando com o começo do número (Visa vem antes de Elo, por exemplo). Número sem bandeira
+reconhecida é recusado pelo `validateCCNumber` ("número do cartão inválido" no checkout), e nada
+chega ao gateway.
+
+Publicar uma versão nova no npm faz ela entrar sozinha no próximo deploy do `Engine-Checkout`
+(o `package.json` dele pede `^1.4.x` e o deploy roda `npm install`). Publicar só quando o deploy
+do checkout puder ser acompanhado.
+
+## Histórico
+
+- **1.4.3**: faixas Elo `506699–506778` e `509000–509999` completas. A lista tinha 117 prefixos
+  faltando (ex.: vale com BIN 509887 dava número inválido). O comentário no fim da lista do Elo
+  sempre registrou as faixas inteiras; a referência mantida `credit-card-type` (Braintree) diz o
+  mesmo. Nenhum outro prefixo mudou de bandeira (conferido de 100000 a 999999 contra a 1.4.2).
+- **1.4.2**: Diners Club 300–305 com 16 dígitos.
+
+O `npm test` (Karma) está quebrado desde antes da 1.4.3: a configuração do webpack usa
+`module.loaders`, que o webpack 4 instalado não aceita. A 1.4.3 foi conferida gerando o pacote
+(`npm run ngc-build`) e rodando as regras do spec contra `lib/` no Node.
+
 # Inspiration
 
 Based on Stripe's [jquery.payment](https://github.com/stripe/jquery.payment) plugin but adapted for use by Angular2
